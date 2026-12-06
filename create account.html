@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+  const API_URL = "https://sheetdb.io/api/v1/gp82ot7jhh301";
+
+  let textbox = document.createElement("input");
+  textbox.type = "text";
+  textbox.placeholder = "Enter your username";
+  textbox.style.padding = "10px";
+  textbox.style.margin = "10px";
+  textbox.style.fontSize = "16px";
+  document.body.appendChild(textbox);
+
+  let passwordbox = document.createElement("input");
+  passwordbox.type = "password";
+  passwordbox.placeholder = "Enter your password";
+  passwordbox.style.padding = "10px";
+  passwordbox.style.margin = "10px";
+  passwordbox.style.fontSize = "16px";
+  document.body.appendChild(passwordbox);
+
+  let btn = document.createElement("button");
+  btn.textContent = "Create Account";
+  btn.style.padding = "10px 20px";
+  btn.style.margin = "10px";
+  btn.style.fontSize = "16px";
+  btn.style.backgroundColor = "lightgreen";
+  btn.style.color = "black";
+  btn.style.border = "none";
+  btn.style.borderRadius = "5px";
+  btn.style.cursor = "pointer";
+  document.body.appendChild(btn);
+
+  let statusText = document.createElement("p");
+  statusText.style.margin = "10px";
+  statusText.style.fontSize = "16px";
+  statusText.style.fontFamily = "sans-serif";
+  document.body.appendChild(statusText);
+
+  btn.onclick = async function() {
+    const username = textbox.value.trim();
+    const password = passwordbox.value.trim();
+
+    if (!username || !password) {
+      alert("Please enter both username and password.");
+      return;
+    }
+
+    btn.disabled = true;
+    statusText.style.color = "black";
+    statusText.textContent = "⏳ Please wait till cloud information is being updated...";
+
+    try {
+      // Step 1: Check if the username already exists
+      const checkRes = await fetch(
+        `${API_URL}/search?username=${encodeURIComponent(username)}`
+      );
+
+      if (!checkRes.ok) {
+        throw new Error(`Check failed (HTTP ${checkRes.status}). Make sure GET/SEARCH is enabled in SheetDB.`);
+      }
+
+      const existingUsers = await checkRes.json();
+
+      if (Array.isArray(existingUsers) && existingUsers.length > 0) {
+        throw new Error("Username already taken! Please choose a different username.");
+      }
+
+      // Step 2: Create the new account in SheetDB
+      const createRes = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          data: [{ username: username, password: password }]
+        })
+      });
+
+      if (!createRes.ok) {
+        throw new Error(`Create failed (HTTP ${createRes.status}). Make sure POST permission is enabled in SheetDB Settings.`);
+      }
+
+      const result = await createRes.json();
+
+      if (result.created > 0) {
+        localStorage.setItem("username", username);
+        statusText.style.color = "green";
+        statusText.textContent = "✅ Account created successfully! Redirecting...";
+        alert("Account created successfully!");
+        window.location.href = "class.html";
+      } else {
+        throw new Error("SheetDB Error: " + JSON.stringify(result));
+      }
+    } catch (error) {
+      statusText.style.color = "red";
+      statusText.textContent = "❌ " + error.message;
+      alert(error.message);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>

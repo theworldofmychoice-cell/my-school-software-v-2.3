@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <script>
+            // 1. Dark Mode / Light Mode Button
+            let btn = document.createElement("button");
+            btn.textContent = "dark mode/light mode";
+            btn.style.padding = "20px 30px";
+            btn.style.margin = "10px";
+            btn.style.fontSize = "18px";
+            btn.style.backgroundColor = "blue";
+            btn.style.color = "white";
+            btn.style.border = "none";
+            btn.style.borderRadius = "10px";
+            btn.style.cursor = "pointer";
+
+            btn.onclick = function() {
+                let isDark = localStorage.getItem("darkMode") === "true";
+                if (isDark) {
+                    document.body.style.backgroundColor = "white";
+                    document.body.style.color = "black";
+                    localStorage.setItem("darkMode", "false");
+                } else {
+                    document.body.style.backgroundColor = "#121212";
+                    document.body.style.color = "white";
+                    localStorage.setItem("darkMode", "true");
+                }
+            };
+            document.body.appendChild(btn);
+
+            // Apply saved dark mode on page load (removed undefined btn5)
+            if (localStorage.getItem("darkMode") === "true") {
+                document.body.style.backgroundColor = "#121212";
+                document.body.style.color = "white";
+            } else {
+                document.body.style.backgroundColor = "white";
+                document.body.style.color = "black";
+            }
+
+            // 2. Logout Button
+            let btn2 = document.createElement("button");
+            btn2.textContent = "logout";
+            btn2.style.padding = "20px 30px";
+            btn2.style.margin = "10px";
+            btn2.style.fontSize = "18px";
+            btn2.style.backgroundColor = "orange";
+            btn2.style.color = "white";
+            btn2.style.border = "none";
+            btn2.style.borderRadius = "10px";
+            btn2.style.cursor = "pointer";
+
+            btn2.onclick = function() {
+                localStorage.removeItem("username"); // Clear logged-in user on logout
+                window.location.href = "index.html";
+            };
+            document.body.appendChild(btn2);
+
+            // 3. Delete Account Button
+            let btn3 = document.createElement("button");
+            btn3.textContent = "delete account";
+            btn3.style.padding = "20px 30px";
+            btn3.style.margin = "10px";
+            btn3.style.fontSize = "18px";
+            btn3.style.backgroundColor = "red";
+            btn3.style.color = "white";
+            btn3.style.border = "none";
+            btn3.style.borderRadius = "10px";
+            btn3.style.cursor = "pointer";
+
+            btn3.onclick = function() {
+                window.location.href = "delete account.html"; // Fixed 'herf' typo
+            };
+            document.body.appendChild(btn3); // Added missing appendChild
+        </script>
+    </body>
+</html>

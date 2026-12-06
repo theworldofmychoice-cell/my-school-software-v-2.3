@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+  const API_URL = "https://sheetdb.io/api/v1/gp82ot7jhh301";
+
+  let textbox = document.createElement("input");
+  textbox.type = "text";
+  textbox.placeholder = "Enter your username";
+  textbox.style.padding = "10px";
+  textbox.style.margin = "10px";
+  textbox.style.fontSize = "16px";
+  document.body.appendChild(textbox);
+
+  let passwordbox = document.createElement("input");
+  passwordbox.type = "password";
+  passwordbox.placeholder = "Enter your password";
+  passwordbox.style.padding = "10px";
+  passwordbox.style.margin = "10px";
+  passwordbox.style.fontSize = "16px";
+  document.body.appendChild(passwordbox);
+
+  let btn = document.createElement("button");
+  btn.textContent = "Delete Account";
+  btn.style.padding = "10px 20px";
+  btn.style.margin = "10px";
+  btn.style.fontSize = "16px";
+  btn.style.backgroundColor = "salmon";
+  btn.style.color = "white";
+  btn.style.border = "none";
+  btn.style.borderRadius = "5px";
+  btn.style.cursor = "pointer";
+  document.body.appendChild(btn);
+
+  let statusText = document.createElement("p");
+  statusText.style.margin = "10px";
+  statusText.style.fontSize = "16px";
+  statusText.style.fontFamily = "sans-serif";
+  document.body.appendChild(statusText);
+
+  btn.onclick = async function() {
+    // Store values in variables immediately so they are never lost
+    const username = textbox.value.trim();
+    const password = passwordbox.value.trim();
+
+    if (!username || !password) {
+      alert("Please enter both username and password.");
+      return;
+    }
+
+    if (!confirm("Are you sure you want to delete your account?")) {
+      return;
+    }
+
+    btn.disabled = true;
+    statusText.style.color = "black";
+    statusText.textContent = "⏳ Please wait till cloud information is being updated...";
+
+    try {
+      // Step 1: Verify username and password in SheetDB
+      const searchRes = await fetch(
+        `${API_URL}/search?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+      );
+
+      if (!searchRes.ok) {
+        throw new Error(`Search failed (HTTP ${searchRes.status}). Check if GET/SEARCH is enabled in SheetDB.`);
+      }
+
+      const users = await searchRes.json();
+
+      if (!Array.isArray(users) || users.length === 0) {
+        throw new Error("Wrong username or password!");
+      }
+
+      // Step 2: Delete the account row from SheetDB
+      const deleteRes = await fetch(
+        `${API_URL}/username/${encodeURIComponent(username)}`,
+        { method: "DELETE" }
+      );
+
+      if (!deleteRes.ok) {
+        throw new Error(`Delete failed (HTTP ${deleteRes.status}). Make sure DELETE permission is enabled in SheetDB Settings.`);
+      }
+
+      const result = await deleteRes.json();
+
+      if (result.deleted > 0) {
+        localStorage.removeItem("username");
+        alert("Account deleted successfully!");
+        textbox.value = "";
+        passwordbox.value = "";
+        statusText.style.color = "green";
+        statusText.textContent = "your Account has been deleted successfully.";
+        window.location.href = "index.html"
+      } else {
+        throw new Error("Account could not be deleted: " + JSON.stringify(result));
+      }
+    } catch (error) {
+      statusText.style.color = "red";
+      statusText.textContent = "your account hasnt been deleted as of"+"error.message";
+      alert(error.message);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>

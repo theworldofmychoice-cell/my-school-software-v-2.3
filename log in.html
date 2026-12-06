@@ -1,0 +1,57 @@
+<html>
+    <body>
+        <script>
+            let textbox = document.createElement("input");
+            textbox.type = "text";
+            textbox.placeholder = "Enter your username";
+            textbox.style.padding = "10px";
+            textbox.style.margin = "10px";
+            textbox.style.fontSize = "16px";
+            document.body.appendChild(textbox);
+
+            let passwordbox = document.createElement("input");
+            passwordbox.type = "password";
+            passwordbox.placeholder = "Enter your password";
+            passwordbox.style.padding = "10px";
+            passwordbox.style.margin = "10px";
+            passwordbox.style.fontSize = "16px";
+            document.body.appendChild(passwordbox);
+
+            let btn = document.createElement("button");
+            btn.textContent = "Log In";
+            btn.style.padding = "10px 20px";
+            btn.style.margin = "10px";
+            btn.style.fontSize = "16px";
+            btn.style.backgroundColor = "lightblue";
+            btn.style.color = "black";
+            btn.style.border = "none";
+            btn.style.borderRadius = "5px";
+            btn.style.cursor = "pointer";
+            btn.onclick = function() {
+                let username = textbox.value;
+                let password = passwordbox.value;
+                // Add your login logic here
+                
+  if (username && password) {
+    document.body.innerHTML = "⏳ Checking your account...";
+
+    // GET request using /search to check if username & password match a row
+    fetch("https://sheetdb.io/api/v1/gp82ot7jhh301/search?username=" + username + "&password=" + password)
+      .then((response) => response.json())
+      .then((users) => {
+        if (users.length > 0) {
+          localStorage.setItem("username", username);
+          alert("Login successful!");
+          window.location.href = "class.html";
+        } else {
+          alert("Wrong username or password!");
+          window.location.reload();
+        }
+      });
+  }
+                }
+
+                document.body.appendChild(btn);
+        </script>
+    </body>
+</html>
